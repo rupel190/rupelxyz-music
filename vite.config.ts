@@ -9,7 +9,8 @@ const pages = ['index', 'songmap/index', 'modes/index', 'tubs/index', 'singify/i
 // The site chrome every page shares, stamped in at <!--site-nav--> and <!--site-foot-->. The nav is
 // the same markup as on the rest of rupel.xyz (`nav` in the rupelxyz repo's build.ts), so change
 // both together; the hub marks "music" as the current page, every other page as the current
-// section. Pages inside /music/ end with a link back to the hub; the hub itself has no footer.
+// section. Pages inside /music/ end with a link back to the hub; every page's footer links the
+// privacy page, which covers the music tools' local storage.
 function siteChrome(): Plugin {
   let root = ''
   return {
@@ -19,13 +20,15 @@ function siteChrome(): Plugin {
     },
     transformIndexHtml(html, ctx) {
       if (!html.includes('<!--site-nav-->')) throw new Error(`${ctx.filename}: missing <!--site-nav-->`)
-      const current = dirname(ctx.filename) === root ? 'page' : 'true'
+      const isHub = dirname(ctx.filename) === root
+      const current = isHub ? 'page' : 'true'
+      const back = isHub ? '' : '<a href="/music/">&larr; all music</a>'
       return html
         .replace(
           '<!--site-nav-->',
           `<nav class="topnav"><a href="/">&larr; rupel.xyz</a><a href="/writing/">writing</a><a href="/music/" aria-current="${current}">music</a></nav>`,
         )
-        .replace('<!--site-foot-->', '<footer class="post-foot"><a href="/music/">&larr; all music</a></footer>')
+        .replace('<!--site-foot-->', `<footer class="post-foot">${back}<a href="/privacy">privacy</a></footer>`)
     },
   }
 }
